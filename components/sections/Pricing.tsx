@@ -46,7 +46,7 @@ const extras: {
   },
   {
     title: "Delivery",
-    body: "USB, hard drive, private YouTube link, or Google Drive. Picked once your tapes are digitised. USB stick is recommended.",
+    body: "USB, hard drive, private YouTube link, or Google Drive. Picked once your tapes are digitised.\nUSB stick is recommended.",
     rows: [{ label: "USB from", price: `$${usbFrom}` }],
   },
 ];
@@ -266,7 +266,7 @@ export default function Pricing() {
               className="grid grid-cols-[1fr_auto] md:grid-cols-[180px_1fr_auto] gap-x-6 md:gap-x-10 gap-y-1 py-5 border-b border-[rgba(245,239,226,0.12)] items-baseline"
             >
               <div className="text-[15px] font-semibold">{extra.title}</div>
-              <p className="col-span-2 md:col-span-1 row-start-2 md:row-start-auto text-[14px] leading-[1.6] text-[rgba(245,239,226,0.55)] m-0">
+              <p className="col-span-2 md:col-span-1 row-start-2 md:row-start-auto text-[14px] leading-[1.6] text-[rgba(245,239,226,0.55)] m-0 whitespace-pre-line">
                 {extra.body}
               </p>
               <div className="col-start-2 row-start-1 md:col-start-auto md:row-start-auto text-right text-[15px] text-[#d9a15a] tabular-nums whitespace-nowrap">
