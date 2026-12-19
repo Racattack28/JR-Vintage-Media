@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
 import { reviewData, googleBusinessUrl, type ReviewEntry } from "@/lib/data";
 
+const SLIDE_MS = 4000;
+const SWIPE_MIN_PX = 40;
+
 function GoogleBadge() {
   const badge = (
     <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[rgba(43,32,22,0.55)]">
@@ -43,7 +46,60 @@ function GoogleBadge() {
   );
 }
 
-function ReviewCard({ review }: { review: ReviewEntry }) {
+function Stars({ rating }: { rating: number }) {
+  return (
+    <div
+      role="img"
+      aria-label={`${rating} out of 5 stars`}
+      className="flex gap-[3px] mb-[14px]"
+    >
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg
+          key={i}
+          viewBox="0 0 20 20"
+          className="w-[15px] h-[15px]"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 1.5l2.6 5.3 5.9.9-4.25 4.1 1 5.85L10 14.9l-5.25 2.75 1-5.85L1.5 7.7l5.9-.9z"
+            fill={i < rating ? "#bf4e2a" : "rgba(43,32,22,0.18)"}
+          />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+function Arrow({ dir }: { dir: "prev" | "next" }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`w-4 h-4 ${dir === "prev" ? "jr-arrow-prev" : "jr-arrow-next"}`}
+    >
+      <path
+        d={
+          dir === "prev"
+            ? "M13 8H3m0 0l4.5-4.5M3 8l4.5 4.5"
+            : "M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"
+        }
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ReviewCard({
+  review,
+  onExpandChange,
+}: {
+  review: ReviewEntry;
+  onExpandChange: (open: boolean) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -64,12 +120,15 @@ function ReviewCard({ review }: { review: ReviewEntry }) {
     return () => ro.disconnect();
   }, [expanded]);
 
+  function toggle() {
+    const next = !expanded;
+    setExpanded(next);
+    onExpandChange(next);
+  }
+
   return (
     <div className="border border-[rgba(43,32,22,0.16)] rounded-2xl p-7 bg-[#fffaf0] h-full flex flex-col">
-      <div className="font-[family-name:var(--font-barlow)] text-[15px] text-[#bf4e2a] mb-[14px]">
-        {"★".repeat(review.rating)}
-        {"☆".repeat(Math.max(0, 5 - review.rating))}
-      </div>
+      <Stars rating={review.rating} />
       <p
         ref={textRef}
         className={`text-[15px] leading-[1.7] text-[rgba(43,32,22,0.75)] m-0 mb-2 ${
@@ -80,7 +139,8 @@ function ReviewCard({ review }: { review: ReviewEntry }) {
       </p>
       {overflowing && (
         <button
-          onClick={() => setExpanded((e) => !e)}
+          onClick={toggle}
+          aria-expanded={expanded}
           className="self-start bg-transparent border-0 p-0 mb-5 text-[13px] font-semibold text-[#bf4e2a] hover:text-[#9c3d1f] cursor-pointer"
         >
           {expanded ? "Read less" : "Read more"}
@@ -94,32 +154,108 @@ function ReviewCard({ review }: { review: ReviewEntry }) {
   );
 }
 
+// The track holds three copies of the reviews so the centred card always
+// has neighbours on both sides. It lives in the middle copy; stepping past
+// either end glides into a neighbouring copy, then snaps back to the same
+// card in the middle copy with transitions off, so the loop never shows.
+const COPIES = 3;
+const slides = Array.from({ length: COPIES }, () => reviewData).flat();
+
+// Dot size by distance from the active review: a few main dots around
+// the current one, shrinking towards the edges, the rest hidden.
+const DOT_SIZES = [10, 7, 5, 3];
+
 export default function Reviews() {
-  const [index, setIndex] = useState(0);
-  const [visibleCards, setVisibleCards] = useState(3);
   const count = reviewData.length;
-  const maxIndex = Math.max(0, count - visibleCards);
-  const stops = maxIndex + 1;
+  const [pos, setPos] = useState(count);
+  const [animate, setAnimate] = useState(true);
+  // Share of the track each card takes: wider than a third on desktop so
+  // the centred card is the hero and the side ones peek in at the edges.
+  const [basis, setBasis] = useState(36);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [expandedCount, setExpandedCount] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const active = ((pos % count) + count) % count;
+  const offset = 50 - (pos + 0.5) * basis;
+  const paused =
+    hovered || focused || !inView || !pageVisible || expandedCount > 0;
+  const transition = animate
+    ? "transform 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 450ms ease"
+    : "none";
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setVisibleCards(mq.matches ? 1 : 3);
+    const update = () => setBasis(mq.matches ? 82 : 36);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setIndex((i) => (i + 1) % stops);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [stops]);
+    const el = carouselRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setInView(entry.isIntersecting)
+    );
+    observer.observe(el);
 
-  // Clamp for rendering rather than syncing back into state, since
-  // stops can shrink when the viewport crosses the mobile breakpoint.
-  const clampedIndex = Math.min(index, maxIndex);
-  const offset = `-${clampedIndex * (100 / visibleCards)}%`;
+    const onVisibility = () =>
+      setPageVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(() => {
+      setAnimate(true);
+      setPos((p) => p + 1);
+    }, SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [pos, paused]);
+
+  // After an invisible snap, turn transitions back on once the snapped
+  // position has painted.
+  useEffect(() => {
+    if (animate) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setAnimate(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [animate]);
+
+  function step(delta: number) {
+    setAnimate(true);
+    setPos((p) => p + delta);
+  }
+
+  function goTo(slideIndex: number) {
+    setAnimate(true);
+    setPos(slideIndex);
+  }
+
+  function snapIntoMiddleCopy() {
+    if (pos >= count * 2) {
+      setAnimate(false);
+      setPos(pos - count);
+    } else if (pos < count) {
+      setAnimate(false);
+      setPos(pos + count);
+    }
+  }
 
   return (
     <Reveal
@@ -129,51 +265,118 @@ export default function Reviews() {
       <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[42px] m-0 mb-10 max-w-[600px]">
         What families are saying.
       </h2>
-      <div className="relative">
-        <div className="overflow-hidden">
+      <div
+        ref={carouselRef}
+        className="relative"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setFocused(false);
+          }
+        }}
+      >
+        <div
+          className="overflow-hidden -mx-6 md:mx-0"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStartX.current;
+            touchStartX.current = null;
+            if (start === null) return;
+            const dx = e.changedTouches[0].clientX - start;
+            if (Math.abs(dx) < SWIPE_MIN_PX) return;
+            step(dx < 0 ? 1 : -1);
+          }}
+        >
           <div
-            className="flex transition-transform duration-500 ease-in-out"
-            style={{ transform: `translateX(${offset})` }}
+            className="jr-review-track flex items-stretch pt-5 pb-12"
+            style={{ transform: `translateX(${offset}%)`, transition }}
+            onTransitionEnd={(e) => {
+              if (e.target === e.currentTarget && e.propertyName === "transform") {
+                snapIntoMiddleCopy();
+              }
+            }}
           >
-            {reviewData.map((review, i) => (
-              <div
-                key={i}
-                className="shrink-0 grow-0 px-3 box-border"
-                style={{ flexBasis: `${100 / visibleCards}%` }}
-              >
-                <ReviewCard review={review} />
-              </div>
-            ))}
+            {slides.map((review, i) => {
+              const isActive = i === pos;
+              const isClone = Math.floor(i / count) !== 1;
+              return (
+                <div
+                  key={i}
+                  className={`flex shrink-0 grow-0 px-2 md:px-3 box-border ${
+                    isActive ? "" : "cursor-pointer"
+                  }`}
+                  style={{ flexBasis: `${basis}%` }}
+                  aria-hidden={isClone || undefined}
+                  inert={isClone || undefined}
+                  onClick={isActive ? undefined : () => goTo(i)}
+                >
+                  <div
+                    className="jr-review-slide rounded-2xl w-full"
+                    style={{
+                      transform: isActive ? "scale(1)" : "scale(0.86)",
+                      boxShadow: isActive
+                        ? "0 22px 44px -24px rgba(43,32,22,0.35)"
+                        : "0 0 0 0 rgba(43,32,22,0)",
+                      transition,
+                    }}
+                  >
+                    <ReviewCard
+                      review={review}
+                      onExpandChange={(open) =>
+                        setExpandedCount((c) =>
+                          Math.max(0, c + (open ? 1 : -1))
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-        <div className="flex items-center justify-center gap-5 mt-6">
+        <div className="flex items-center justify-center gap-5 -mt-5">
           <button
-            onClick={() => setIndex((i) => (i - 1 + stops) % stops)}
+            onClick={() => step(-1)}
             aria-label="Previous review"
-            className="jr-btn w-[38px] h-[38px] rounded-full border-[1.5px] border-[#2b2016] bg-transparent text-[16px] cursor-pointer"
+            className="jr-btn jr-arrow-btn shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-full border-[1.5px] border-[#2b2016] bg-transparent text-[#2b2016] cursor-pointer"
           >
-            &larr;
+            <Arrow dir="prev" />
           </button>
-          <div className="flex gap-2">
-            {Array.from({ length: stops }, (_, i) => (
-              <button
-                key={i}
-                onClick={() => setIndex(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className="w-2 h-2 rounded-full cursor-pointer p-0 border-0"
-                style={{
-                  background:
-                    i === clampedIndex ? "#bf4e2a" : "rgba(43,32,22,0.2)",
-                }}
-              />
-            ))}
+          <div className="flex items-center min-w-[96px] justify-center">
+            {reviewData.map((_, i) => {
+              const distance = Math.abs(i - active);
+              const size = DOT_SIZES[distance] ?? 0;
+              const shown = size > 0;
+              return (
+                <button
+                  key={i}
+                  onClick={() => goTo(count + i)}
+                  aria-label={`Go to review ${i + 1}`}
+                  aria-current={distance === 0 ? "true" : undefined}
+                  aria-hidden={shown ? undefined : true}
+                  tabIndex={shown ? undefined : -1}
+                  className="jr-review-dot shrink-0 rounded-full cursor-pointer p-0 border-0"
+                  style={{
+                    width: size,
+                    height: size,
+                    margin: shown ? "0 4px" : 0,
+                    background:
+                      distance === 0 ? "#bf4e2a" : "rgba(43,32,22,0.28)",
+                  }}
+                />
+              );
+            })}
           </div>
           <button
-            onClick={() => setIndex((i) => (i + 1) % stops)}
+            onClick={() => step(1)}
             aria-label="Next review"
-            className="jr-btn w-[38px] h-[38px] rounded-full border-[1.5px] border-[#2b2016] bg-transparent text-[16px] cursor-pointer"
+            className="jr-btn jr-arrow-btn shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-full border-[1.5px] border-[#2b2016] bg-transparent text-[#2b2016] cursor-pointer"
           >
-            &rarr;
+            <Arrow dir="next" />
           </button>
         </div>
       </div>

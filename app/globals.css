@@ -142,6 +142,51 @@ select:focus {
   animation-delay: 0.56s;
 }
 
+/* VCR on-screen display in the hero corners. */
+.jr-osd {
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: rgba(245, 239, 226, 0.88);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+  animation: jr-osd-in 0.25s ease-out both;
+}
+
+@keyframes jr-osd-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Section headings come into focus as their section arrives,
+   bounded to the heading text. */
+.jr-reveal h2 {
+  transition: filter 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+}
+
+.jr-reveal:not(.jr-reveal-visible) h2 {
+  filter: blur(9px);
+}
+
+.jr-review-dot {
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+.jr-arrow-btn svg {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jr-arrow-btn:hover .jr-arrow-prev {
+  transform: translateX(-2px);
+}
+
+.jr-arrow-btn:hover .jr-arrow-next {
+  transform: translateX(2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jr-reveal,
   .jr-stagger-item {
@@ -154,6 +199,17 @@ select:focus {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+  .jr-reveal h2,
+  .jr-reveal:not(.jr-reveal-visible) h2 {
+    transition: none;
+    filter: none;
+  }
+  .jr-arrow-btn svg,
+  .jr-review-dot,
+  .jr-review-track,
+  .jr-review-slide {
+    transition: none !important;
   }
 }
 

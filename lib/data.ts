@@ -281,26 +281,38 @@ export const googleBusinessUrl: string | null =
 
 export const reviewData: ReviewEntry[] = [
   {
+    name: "Isobel",
+    text: "Thanks JR Vintage Media for turning my old VCR and Handicam tapes from the 1990s into one easily watchable USB. Can't wait to surprise the family with a showing at Xmas! Fast efficient service at a reasonable price. Great that it's a local Sunshine Coast business too.",
+    rating: 5,
+    source: "google",
+  },
+  {
+    name: "Sarah",
+    text: "I can't recommend Jack highly enough! 🤩 Absolutely fantastic experience. Wonderfully friendly communication and exceptional professionalism.",
+    rating: 5,
+    source: "google",
+  },
+  {
     name: "Jayden",
     text: "Jack provided an outstanding service from start to finish. His professionalism, attention to detail, and genuine care for preserving precious memories really stood out. The quality of his work exceeded my expectations, and it was clear he took the time to handle everything with care. Communication was excellent throughout the process, and the turnaround was smooth and hassle-free. I highly recommend Jack to anyone looking to digitise and preserve their old tapes.",
     rating: 5,
     source: "google",
   },
   {
+    name: "Michael",
+    text: "Jack at JR Vintage Media has been absolutely fantastic to deal with. Super easy, accommodating and his workmanship is outstanding. We're so happy to get our old 8 mm footage from a handycam and review all the past videos/memories. We highly recommend JR Vintage.",
+    rating: 5,
+    source: "google",
+  },
+  {
     name: "Kaylene",
-    text: "I highly recommend Jac for anyone wanting to preserve their precious memories. Jac transferred numerous old VHS tapes onto a USB for me, and I couldn't be happier with the service. Communication was excellent throughout the entire process.",
+    text: "I highly recommend Jac for anyone wanting to preserve their precious memories. Jac transferred numerous old VHS tapes onto a USB for me, and I couldn't be happier with the service. Communication was excellent throughout the entire process, the turnaround was quick, and everything was handled professionally and reliably. The pricing was also very reasonable, making it fantastic value for the quality of service provided. Thank you, Jac, for making it so easy to relive these special memories!",
     rating: 5,
     source: "google",
   },
   {
-    name: "Azia",
-    text: "Jack was really helpful getting my home videos converted to usb. He took good care of them all and the results were great. Really happy with the service, thank you!!",
-    rating: 5,
-    source: "google",
-  },
-  {
-    name: "Daniel",
-    text: "Great service and communication! Would recommend for anyone wanting quick and easy physical to digital media transfers.",
+    name: "Amanda",
+    text: "Fantastic service transferring a 26 year old VHS tape to Google Drive folder. Done in no time at all and great communication all the way. Highly recommend.",
     rating: 5,
     source: "google",
   },
@@ -311,14 +323,32 @@ export const reviewData: ReviewEntry[] = [
     source: "google",
   },
   {
-    name: "Michael",
-    text: "Excellent service from this company. Multiple hours of footage transferred for our family so our happy memories are preserved for ever.",
+    name: "Jeff",
+    text: "Very satisfied with the results Jack was able to achieve - especially given some of the VHS tapes were almost 40yrs old! Jack was easy to deal with, good communicator and kept me updated regarding progress (I provided a number of tapes). I would highly recommend him.",
     rating: 5,
     source: "google",
   },
   {
-    name: "Jeff",
-    text: "Very satisfied with the results Jack was able to achieve - especially given some of the VHS tapes were almost 40yrs old! Jack was easy to deal with, good communicator and kept me updated regarding progress (I provided a number of tapes). I would highly recommend him.",
+    name: "Terry",
+    text: "Jack is very professional, easy to deal with and delivered on time. Great!",
+    rating: 5,
+    source: "google",
+  },
+  {
+    name: "Azia",
+    text: "Jack was really helpful getting my home videos converted to usb. He took good care of them all and the results were great. Really happy with the service, thank you!!",
+    rating: 5,
+    source: "google",
+  },
+  {
+    name: "Michael",
+    text: "Excellent service from this company. Multiple hours of footage transferred for our family so our happy memories are preserved for ever. Thanks very much Jack. Highly recommend.",
+    rating: 5,
+    source: "google",
+  },
+  {
+    name: "Daniel",
+    text: "Great service and communication! Would recommend for anyone wanting quick and easy physical to digital media transfers.",
     rating: 5,
     source: "google",
   },
@@ -350,7 +380,7 @@ export const deliveryCatalog: DeliveryCatalogEntry[] = [
     label: "USB stick",
     recommended: true,
     desc: "A physical backup you can hold onto and hand down.",
-    startingPrice: 18,
+    startingPrice: 20,
     note: "Price shown is the starting size. Once I know how much footage you have, I'll size it up if needed and confirm the final price before you're charged.",
   },
   {

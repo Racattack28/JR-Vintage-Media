@@ -97,7 +97,7 @@ export default function Pricing() {
             </div>
           </div>
           <div className="font-[family-name:var(--font-barlow)] text-[13px] text-[#d9a15a]">
-            USB FROM $18
+            USB FROM $20
           </div>
         </div>
 

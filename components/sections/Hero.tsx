@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeroOsd from "@/components/HeroOsd";
 
 export default function Hero() {
   return (
@@ -14,6 +15,7 @@ export default function Hero() {
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[rgba(20,13,8,0.92)] via-[rgba(20,13,8,0.72)] to-[rgba(20,13,8,0.4)]" />
       <div className="absolute inset-0 bg-[rgba(80,30,15,0.18)] mix-blend-multiply" />
+      <HeroOsd />
 
       <div className="jr-hero-stagger relative max-w-[1240px] mx-auto px-6 md:px-12 pt-28 pb-32 md:pt-36 md:pb-40 flex flex-col items-center text-center">
         <h1 className="font-[family-name:var(--font-merriweather)] italic font-black text-[clamp(34px,5.5vw,66px)] leading-[1.18] m-0 mb-5 max-w-[950px] text-[#f5efe2]">
