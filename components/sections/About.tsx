@@ -8,17 +8,19 @@ export default function About() {
       id="about"
       className="block bg-[#ece1cb] py-[76px] px-6 md:px-12 scroll-mt-[60px]"
     >
-      <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-14 items-center">
+      {/* Two equal columns with the same 40px gap as the drop-off / mail-in
+          cards above, so the photo and text sit under those cards. */}
+      <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         <TiltCard
           maxTilt={5}
           lift={0}
-          className="relative w-full h-[340px] rounded-[18px] overflow-hidden shadow-[0_20px_40px_-26px_rgba(43,32,22,0.4)]"
+          className="relative w-full h-[340px] lg:h-[360px] rounded-[22px] overflow-hidden shadow-[0_20px_40px_-26px_rgba(43,32,22,0.4)]"
         >
           <Image
             src="/about-jack.jpg"
             alt="Jack Racovalis smiling, holding a pool cue at a bar"
             fill
-            sizes="(min-width: 1024px) 435px, 100vw"
+            sizes="(min-width: 1024px) 600px, 100vw"
             className="object-cover"
           />
         </TiltCard>
