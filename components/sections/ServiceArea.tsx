@@ -94,8 +94,11 @@ export default function ServiceArea() {
   return (
     <Reveal
       id="service"
-      className="block max-w-[1240px] mx-auto px-6 md:px-12 py-[80px] lg:py-[96px] scroll-mt-[60px]"
+      className="block px-6 md:px-12 py-[80px] lg:py-[96px] scroll-mt-[60px]"
     >
+      {/* Same content width as About below (1240px inside the padding), so
+          the cards' edges line up with the photo and text under them. */}
+      <div className="max-w-[1240px] mx-auto">
       {/* Centred over the two cards, on the same axis as the "or" badge,
           so the heading reads as the question both cards answer. */}
       <div className="max-w-[760px] mx-auto md:text-center mb-12 md:mb-14">
@@ -143,6 +146,7 @@ export default function ServiceArea() {
             ]}
           />
         </div>
+      </div>
       </div>
     </Reveal>
   );

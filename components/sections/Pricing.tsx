@@ -16,6 +16,13 @@ const tiers = [
 
 const MIN_TAPES = 1;
 const MAX_TAPES = 30;
+// One notch past the last priced count stands for "more than 30", where
+// the visitor is asked to get in touch for a tailored quote instead.
+const SLIDER_MAX = MAX_TAPES + 1;
+
+const PHONE_DISPLAY = "0481 198 213";
+const PHONE_HREF = "tel:+61481198213";
+const EMAIL = "jackrac@jrvintagemedia.com";
 
 // Each extra is a name, what it's for, and its prices. A price can carry a
 // muted label before it ("2–4 hrs +$15") or after it ("$15 per DVD").
@@ -78,9 +85,10 @@ function savingsNudge(count: number): { text: string; best: boolean } {
 
 export default function Pricing() {
   const [count, setCount] = useState(5);
+  const bulk = count > MAX_TAPES;
   const perTape = pricePerTape(count);
   const total = perTape * count;
-  const fill = ((count - MIN_TAPES) / (MAX_TAPES - MIN_TAPES)) * 100;
+  const fill = ((count - MIN_TAPES) / (SLIDER_MAX - MIN_TAPES)) * 100;
   const nudge = savingsNudge(count);
 
   return (
@@ -107,27 +115,39 @@ export default function Pricing() {
               statement: "5 tapes ... $35 per tape". */}
           <div className="flex items-baseline justify-between gap-3 mb-6 font-[family-name:var(--font-bitter)] leading-none tabular-nums">
             <div className="whitespace-nowrap">
-              <span className="text-[40px] sm:text-[48px] md:text-[60px]">{count}</span>
+              <span className="text-[40px] sm:text-[48px] md:text-[60px]">
+                {bulk ? `${MAX_TAPES}+` : count}
+              </span>
               <span className="text-[15px] md:text-[18px] text-[rgba(245,239,226,0.6)] ml-[6px] md:ml-2">
                 {count === 1 ? "tape" : "tapes"}
               </span>
             </div>
-            <div className="whitespace-nowrap text-[#d9a15a]">
-              <span className="text-[40px] sm:text-[48px] md:text-[60px]">${perTape}</span>
-              <span className="text-[15px] md:text-[18px] text-[rgba(245,239,226,0.6)] ml-[6px] md:ml-2">
-                per tape
-              </span>
-            </div>
+            {bulk ? (
+              <div className="whitespace-nowrap text-[#d9a15a] text-[22px] sm:text-[32px] md:text-[40px]">
+                Custom quote
+              </div>
+            ) : (
+              <div className="whitespace-nowrap text-[#d9a15a]">
+                <span className="text-[40px] sm:text-[48px] md:text-[60px]">${perTape}</span>
+                <span className="text-[15px] md:text-[18px] text-[rgba(245,239,226,0.6)] ml-[6px] md:ml-2">
+                  per tape
+                </span>
+              </div>
+            )}
           </div>
 
           <input
             id="tape-count"
             type="range"
             min={MIN_TAPES}
-            max={MAX_TAPES}
+            max={SLIDER_MAX}
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
-            aria-valuetext={`${count} tapes, $${perTape} per tape, $${total} total`}
+            aria-valuetext={
+              bulk
+                ? `More than ${MAX_TAPES} tapes, get in touch for a quote`
+                : `${count} tapes, $${perTape} per tape, $${total} total`
+            }
             className="jr-range w-full"
             style={{ "--fill": `${fill}%` } as CSSProperties}
           />
@@ -136,7 +156,7 @@ export default function Pricing() {
               one the slider is in brightens. */}
           <ol className="list-none m-0 p-0 mt-3 flex justify-between text-[13px] tabular-nums">
             {tiers.map((tier) => {
-              const current = tier.price === perTape;
+              const current = !bulk && tier.price === perTape;
               return (
                 <li
                   key={tier.range}
@@ -160,10 +180,36 @@ export default function Pricing() {
             aria-live="polite"
             className="text-[14px] leading-[1.6] text-[rgba(245,239,226,0.75)] mt-6 mb-0 pt-5 border-t border-[rgba(245,239,226,0.1)]"
           >
-            <span className="text-[#f5efe2] font-semibold tabular-nums">
-              ${total} total.
-            </span>{" "}
-            {nudge.text}
+            {bulk ? (
+              <>
+                <span className="text-[#f5efe2] font-semibold">
+                  Sending more than {MAX_TAPES} tapes?
+                </span>{" "}
+                Get in touch for a more accurate quote and pricing on a larger
+                collection.
+                <span className="flex flex-wrap gap-x-6 gap-y-2 mt-3">
+                  <a
+                    href={PHONE_HREF}
+                    className="text-[#d9a15a] font-semibold underline underline-offset-4 decoration-[rgba(217,161,90,0.4)] hover:text-[#f5efe2] whitespace-nowrap"
+                  >
+                    Call or text {PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Quote for more than ${MAX_TAPES} tapes`)}`}
+                    className="text-[#d9a15a] font-semibold underline underline-offset-4 decoration-[rgba(217,161,90,0.4)] hover:text-[#f5efe2] whitespace-nowrap"
+                  >
+                    Email me
+                  </a>
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-[#f5efe2] font-semibold tabular-nums">
+                  ${total} total.
+                </span>{" "}
+                {nudge.text}
+              </>
+            )}
           </p>
           </div>
 
