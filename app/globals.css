@@ -406,6 +406,93 @@ select:focus {
   background: #ece1cb;
 }
 
+/* Tape-count slider: a thick track that fills rust up to the thumb.
+   --fill is set inline to the thumb's position as a percentage. */
+.jr-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.jr-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #bf4e2a var(--fill, 0%),
+    rgba(245, 239, 226, 0.14) var(--fill, 0%)
+  );
+}
+
+.jr-range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(245, 239, 226, 0.14);
+}
+
+.jr-range::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #bf4e2a;
+}
+
+.jr-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #f5efe2;
+  border: 0;
+  box-shadow: 0 0 0 6px rgba(191, 78, 42, 0.35), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.jr-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f5efe2;
+  border: 0;
+  box-shadow: 0 0 0 6px rgba(191, 78, 42, 0.35), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.jr-range:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.jr-range:active::-moz-range-thumb {
+  transform: scale(1.1);
+}
+
+/* Keyboard focus is shown as a ring on the thumb (below) instead of the
+   site-wide input outline. */
+.jr-range:focus {
+  outline: none;
+}
+
+.jr-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px #2b2016, 0 0 0 7px #d9a15a;
+}
+
+.jr-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px #2b2016, 0 0 0 7px #d9a15a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-range::-webkit-slider-thumb {
+    transition: none;
+  }
+  .jr-range::-moz-range-thumb {
+    transition: none;
+  }
+}
+
 @media (max-width: 1150px) {
   .jr-grid-2,
   .jr-grid-3 {
